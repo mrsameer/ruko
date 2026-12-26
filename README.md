@@ -28,8 +28,18 @@ You need Windows, Chrome or Edge, and a [Sarvam API key](https://indus.sarvam.ai
 
 The sample calls are fictional and voiced by Bulbul. They are transcribed and judged live, like microphone audio.
 
+## Host it
+
+The routes in `api/` run on Vercel's free plan.
+
+1. Import this repository at [vercel.com/new](https://vercel.com/new) and keep the default settings.
+2. Add an environment variable named `SARVAM_API_KEY` with your key.
+3. Deploy.
+
+The hosted routes accept only Ruko's own requests, with size and rate limits. The key never reaches the browser.
+
 ## Limits
 
 - Ruko can be wrong. If unsure, hang up and call your family or 1930, the cybercrime helpline.
 - Call audio is sent to Sarvam AI for processing. Ruko does not save it.
-- This is an early version that runs on your own computer.
+- This is an early version. Listening to a real call through a microphone still needs proper testing.
