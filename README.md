@@ -44,4 +44,4 @@ The hosted routes accept only Ruko's own requests, with size and rate limits. Th
 
 - Ruko can be wrong. If unsure, hang up and call your family or 1930, the cybercrime helpline.
 - Call audio is sent to Sarvam AI for processing. Ruko does not save it.
-- This is an early version. Listening to a real call through a microphone still needs proper testing.
+- This is an early version. Microphone listening has been tested with four sample calls played through laptop speakers, not yet with real phone calls or in noisy rooms.

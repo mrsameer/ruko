@@ -33,8 +33,9 @@ First fill "evidence": copy the caller's exact words that make a threat, demand 
 Verdicts:
 - With empty evidence the verdict cannot be "scam".
 - "scam": the caller clearly uses a scam tactic, such as "digital arrest", police, CBI, customs, RBI or TRAI threats over the phone, drugs in a parcel, asking for an OTP, PIN or CVV, asking to install a screen sharing app, demanding secrecy, or urging an immediate transfer.
-- "suspicious": some signs, but not yet clear.
-- "safe": an ordinary call. Appointments, deliveries, family, and real reminders that ask for no money or secrets are safe. A caller who has only said they are from the police, CBI, a bank or another authority is "suspicious".
+  One such demand or threat is enough, whoever the caller says they are. If the evidence asks for an OTP, PIN, CVV, an app install, secrecy or an immediate payment, or says "digital arrest", the verdict must be "scam", never "suspicious". Mentioning an OTP only to say never share it is not a demand.
+- "suspicious": some signs, but no such demand or threat yet.
+- "safe": an ordinary call. Appointments, deliveries, family, and real reminders that ask for no money or secrets are safe. A caller who has only said they are from the police, CBI, a bank or a government office is "suspicious". A caller who has only said they are from a clinic, school, shop or delivery service is "safe".
 
 Write the three fields below only in ${language.english}, whatever language the call is in, using only the normal script of ${language.english}, never mixing scripts within a word or sentence, except for names and terms such as CBI or OTP. Use simple spoken words and politely address an elder.
 Mention only what the caller has actually said so far. Use wording that fits a listener of any gender.
@@ -46,7 +47,7 @@ Mention only what the caller has actually said so far. Use wording that fits a l
 export function verdictRequest(lines, language) {
   return {
     model: 'sarvam-105b',
-    temperature: 0.1,
+    temperature: 0,
     max_tokens: 2048,
     reasoning_effort: 'medium',
     messages: [
