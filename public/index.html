@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruko: stops scam calls out loud</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="idle">
+<header>
+  <strong class="name">Ruko</strong>
+  <label>Warn me in <select id="language"></select></label>
+</header>
+
+<main>
+  <section class="status" aria-live="assertive">
+    <h1 id="headline">Put the call on speaker.</h1>
+    <p id="detail">Ruko listens with you and speaks up if the caller is trying to cheat you.</p>
+    <p id="say" hidden></p>
+  </section>
+
+  <div class="controls">
+    <button id="listen" class="primary">Start listening</button>
+    <button id="scam">Play a sample scam call</button>
+    <button id="normal">Play a normal call</button>
+    <button id="stop" class="primary" hidden>Stop</button>
+  </div>
+
+  <section class="call" id="call" hidden>
+    <h2 id="source">What Ruko hears</h2>
+    <ol id="transcript"></ol>
+  </section>
+</main>
+
+<footer>Audio goes to Sarvam AI to be understood. Ruko does not save it. Ruko can be wrong: if unsure, hang up and call your family or 1930, the cybercrime helpline.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+# Ruko
+
+Ruko ("stop") listens to a phone call on speaker, spots a scam as it happens, and interrupts out loud in your parent's own language.
+
+[![Watch the demo: a Hindi scam call stopped by a Telugu warning](submissions/ruko-thumbnail.png)](https://youtu.be/Yg3zksVD1JM)
+
+[Watch the 17-second demo](https://youtu.be/Yg3zksVD1JM). Built for the Sarvam Year-End Hackathon, Save More Money track.
+
+## How it works
+
+1. **Saaras v4** turns the call into text, whatever Indian language or mix the caller uses.
+2. **Sarvam 105B** judges the call as safe, suspicious or a scam. It must quote the caller's own threat or demand before Ruko raises the alarm.
+3. **Bulbul v4 Flash** speaks the warning in the language you chose: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati or English.
+
+## Set up
+
+You need Windows, Chrome or Edge, and a [Sarvam API key](https://indus.sarvam.ai/key-management).
+
+1. Create a file named `.env` in this folder containing `SARVAM_API_KEY=your_key`.
+2. Start the server:
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File server.ps1
+   ```
+
+3. Open http://localhost:5178 and choose the warning language.
+4. Press **Play a sample scam call**, or put a real call on speaker and press **Start listening**.
+
+The sample calls are fictional and voiced by Bulbul. They are transcribed and judged live, like microphone audio.
+
+## Limits
+
+- Ruko can be wrong. If unsure, hang up and call your family or 1930, the cybercrime helpline.
+- Call audio is sent to Sarvam AI for processing. Ruko does not save it.
+- This is an early version that runs on your own computer.

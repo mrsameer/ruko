@@ -1,0 +1,57 @@
+:root {
+  --ground: #e9efe9;
+  --ink: #14261f;
+  --soft: #4a5f55;
+  --line: #b7c6bc;
+  --action: #14523d;
+  --on-action: #ffffff;
+}
+body[data-state="suspicious"] { --ground: #ffd666; --ink: #2b2000; --soft: #594400; --line: #c79a1c; --action: #2b2000; }
+body[data-state="scam"] { --ground: #b3121d; --ink: #ffffff; --soft: #ffe1e1; --line: #dc6a70; --action: #ffffff; --on-action: #8f0c15; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ground);
+  color: var(--ink);
+  font: 20px/1.5 "Nirmala UI", "Noto Sans", system-ui, sans-serif;
+  transition: background-color .2s;
+}
+header, main, footer { width: 100%; max-width: 1040px; margin: 0 auto; padding: 20px 28px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.name { font-size: 28px; }
+main { flex: 1; }
+
+h1 { margin: 24px 0 12px; font-size: clamp(44px, 8vw, 88px); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
+body[data-state="scam"] h1 { font-size: clamp(72px, 15vw, 168px); }
+#detail { margin: 0; max-width: 34em; font-size: 26px; line-height: 1.4; }
+#say { margin: 20px 0 0; padding-top: 16px; border-top: 2px solid var(--line); max-width: 34em; font-size: 24px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0; }
+button, select {
+  min-height: 56px;
+  padding: 10px 22px;
+  border: 2px solid var(--action);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+select { min-height: 48px; padding: 6px 12px; }
+option { color: #14261f; background: #fff; }
+.primary { background: var(--action); color: var(--on-action); font-weight: 700; }
+button:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--action); }
+button:focus-visible, select:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+.call { border-top: 2px solid var(--line); }
+h2 { margin: 16px 0 8px; font-size: 20px; color: var(--soft); }
+ol { list-style: none; margin: 0; padding: 0; }
+li { padding: 6px 0; font-size: 22px; }
+footer { color: var(--soft); font-size: 17px; }
+
+@media (prefers-reduced-motion: reduce) { body { transition: none; } }
