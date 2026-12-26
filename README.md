@@ -4,6 +4,8 @@ Ruko ("stop") listens to a phone call on speaker, spots a scam as it happens, an
 
 [![Watch the demo: a Hindi scam call stopped by a Telugu warning](submissions/ruko-thumbnail.png)](https://youtu.be/Yg3zksVD1JM)
 
+**[Try Ruko live](https://ruko-nu-livid.vercel.app)**: choose a warning language, then press **Play a sample scam call**.
+
 [Watch the 17-second demo](https://youtu.be/Yg3zksVD1JM). Built for the Sarvam Year-End Hackathon, Save More Money track.
 
 ## How it works
