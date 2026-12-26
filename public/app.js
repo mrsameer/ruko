@@ -16,7 +16,11 @@ const SAMPLES = {
   ],
 };
 
-const CHUNK_MS = 6000;
+// The microphone is cut at a pause in speech when possible, so words are not split.
+const MIN_CHUNK_MS = 2000;
+const MAX_CHUNK_MS = 5000;
+const PAUSE_MS = 300;
+const SILENCE = 0.003; // loudness (RMS) below which a chunk holds no speech
 let session = null; // one guarded call; replaced or cleared when it ends
 const clipCache = {};
 
@@ -95,13 +99,18 @@ function begin(source) {
   return session;
 }
 
+function releaseMicrophone(call) {
+  clearInterval(call.timer);
+  if (call.recorder?.state === 'recording') call.recorder.stop();
+  call.stream?.getTracks().forEach((track) => track.stop());
+  if (call.context?.state !== 'closed') call.context?.close();
+}
+
 function end() {
   const call = session;
   session = null;
   if (!call) return;
-  clearTimeout(call.timer);
-  if (call.recorder?.state === 'recording') call.recorder.stop();
-  call.stream?.getTracks().forEach((track) => track.stop());
+  releaseMicrophone(call);
   call.endAudio?.();
   setBusy(false);
 }
@@ -137,14 +146,13 @@ function hear(blob, call) {
 }
 
 async function act(result, call) {
+  if (!result.reason.trim() && result.verdict === call.verdict) return; // keep the last explanation
   call.verdict = result.verdict;
   if (result.verdict === 'safe') return show('safe', 'Nothing wrong so far.', result.reason);
-  if (result.verdict === 'suspicious') return show('suspicious', 'Be careful.', result.reason);
+  if (result.verdict === 'suspicious') return show('suspicious', 'Be careful.', call.language.caution);
 
   // Stop the microphone first, so Ruko does not hear itself.
-  clearTimeout(call.timer);
-  if (call.recorder?.state === 'recording') call.recorder.stop();
-  call.stream?.getTracks().forEach((track) => track.stop());
+  releaseMicrophone(call);
   call.endAudio?.();
   show('scam', call.language.stop, result.warning || result.reason, result.reply);
   const voice = await speak(`${call.language.stop} ${result.warning || result.reason}`, call.code, call.language.speaker);
@@ -160,16 +168,37 @@ async function listen() {
     if (session !== call) return stream.getTracks().forEach((track) => track.stop());
     call.stream = stream;
     show('safe', 'Listening.', 'Keep the call on speaker, close to this device.');
+    call.context = new AudioContext();
+    const analyser = call.context.createAnalyser();
+    analyser.fftSize = 2048;
+    call.context.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+
     const record = () => {
       const recorder = new MediaRecorder(stream);
+      const started = performance.now();
+      let peak = 0;
+      let lastLoud = started;
       call.recorder = recorder;
       recorder.ondataavailable = ({ data }) => {
         if (session !== call || call.verdict === 'scam') return;
-        if (data.size) hear(data, call);
         record(); // a fresh recorder makes every chunk a complete file
+        // Silence is not sent: speech recognition can invent words for it.
+        if (data.size && peak >= SILENCE) hear(data, call);
       };
       recorder.start();
-      call.timer = setTimeout(() => recorder.stop(), CHUNK_MS);
+      call.timer = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        const level = Math.sqrt(samples.reduce((sum, x) => sum + x * x, 0) / samples.length);
+        const now = performance.now();
+        peak = Math.max(peak, level);
+        if (level > peak * 0.25) lastLoud = now;
+        const paused = now - started > MIN_CHUNK_MS && now - lastLoud > PAUSE_MS;
+        if (paused || now - started > MAX_CHUNK_MS) {
+          clearInterval(call.timer);
+          recorder.stop();
+        }
+      }, 50);
     };
     record();
   } catch (error) {
