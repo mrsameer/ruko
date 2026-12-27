@@ -1,4 +1,4 @@
-# Ruko local server: serves public/ and proxies three Sarvam calls so the key stays off the page.
+# Ruko local server: serves public/ and proxies four Sarvam calls so the key stays off the page.
 # Keep this file ASCII only (Windows PowerShell 5.1).
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
@@ -87,6 +87,9 @@ while ($listener.IsListening) {
       }
       elseif ($path -eq '/api/chat') {
         Invoke-Sarvam $response '/v2/chat/completions' (New-Object Net.Http.StringContent($utf8.GetString($body), $utf8, 'application/json'))
+      }
+      elseif ($path -eq '/api/check') {
+        Invoke-Sarvam $response '/v2/systemone' (New-Object Net.Http.StringContent($utf8.GetString($body), $utf8, 'application/json'))
       }
       elseif ($path -eq '/api/tts') {
         $json = ConvertFrom-Json $utf8.GetString($body)

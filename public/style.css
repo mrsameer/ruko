@@ -52,6 +52,7 @@ button:focus-visible, select:focus-visible { outline: 4px solid var(--ink); outl
 h2 { margin: 16px 0 8px; font-size: 20px; color: var(--soft); }
 ol { list-style: none; margin: 0; padding: 0; }
 li { padding: 6px 0; font-size: 22px; }
+#check { margin: 12px 0 0; color: var(--soft); }
 footer { color: var(--soft); font-size: 17px; }
 
 @media (prefers-reduced-motion: reduce) { body { transition: none; } }

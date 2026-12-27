@@ -1,4 +1,4 @@
-import { LANGUAGES, SAMPLE_SPEAKERS, VERDICT_SCHEMA, verdictRequest } from './verdict.js';
+import { LANGUAGES, SAMPLE_SPEAKERS, VERDICT_SCHEMA, checkRequest, settle, verdictRequest } from './verdict.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -57,11 +57,23 @@ function play(blob, call) {
 
 // The model occasionally returns an empty or cut-off answer, so try once more before giving up.
 async function judge(lines, language) {
+  const [result, chance] = await Promise.all([
+    requestVerdict(lines, language).catch((error) => {
+      console.warn('Retrying verdict:', error.message);
+      return requestVerdict(lines, language);
+    }),
+    scamChance(lines),
+  ]);
+  return { ...settle(result, chance), chance };
+}
+
+// The second check only adds caution, so the call goes on without it if it fails.
+async function scamChance(lines) {
   try {
-    return await requestVerdict(lines, language);
+    return (await api('check', checkRequest(lines))).answers.kind.probabilities.pressure;
   } catch (error) {
-    console.warn('Retrying verdict:', error.message);
-    return requestVerdict(lines, language);
+    console.warn('Second check failed:', error.message);
+    return null;
   }
 }
 
@@ -70,7 +82,8 @@ async function requestVerdict(lines, language) {
   const content = data.choices[0].message.content || '';
   const result = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1));
   if (!VERDICT_SCHEMA.properties.verdict.enum.includes(result.verdict)) throw new Error('Ruko could not judge this call.');
-  if (result.verdict === 'scam' && !result.evidence.trim()) result.verdict = 'suspicious'; // no alarm without the caller's own words
+  // The model sometimes leaks markup into a sentence. Drop it: the fixed wording is used instead.
+  for (const field of ['evidence', 'reason', 'warning', 'reply']) if (/[<>]/.test(result[field])) result[field] = '';
   return result;
 }
 
@@ -93,6 +106,7 @@ function begin(source) {
   const code = $('language').value;
   session = { code, language: LANGUAGES[code], lines: [], pending: 0, work: Promise.resolve(), verdict: 'safe' };
   $('transcript').replaceChildren();
+  $('check').hidden = true;
   $('source').textContent = source;
   $('call').hidden = false;
   setBusy(true);
@@ -146,16 +160,20 @@ function hear(blob, call) {
 }
 
 async function act(result, call) {
+  const alarmed = result.verdict === 'scam' && result.chance >= 0.5; // a figure on a normal call would only worry people
+  $('check').hidden = !alarmed;
+  if (alarmed) $('check').textContent = `Second check: ${Math.round(result.chance * 100)}% sure of a threat or demand.`;
   if (!result.reason.trim() && result.verdict === call.verdict) return; // keep the last explanation
   call.verdict = result.verdict;
   if (result.verdict === 'safe') return show('safe', 'Nothing wrong so far.', result.reason);
   if (result.verdict === 'suspicious') return show('suspicious', 'Be careful.', call.language.caution);
 
+  const words = result.warning || result.reason || call.language.caution;
   // Stop the microphone first, so Ruko does not hear itself.
   releaseMicrophone(call);
   call.endAudio?.();
-  show('scam', call.language.stop, result.warning || result.reason, result.reply);
-  const voice = await speak(`${call.language.stop} ${result.warning || result.reason}`, call.code, call.language.speaker);
+  show('scam', call.language.stop, words, result.reply);
+  const voice = await speak(`${call.language.stop} ${words}`, call.code, call.language.speaker);
   if (session !== call) return;
   await play(voice, call);
   if (session === call) end();

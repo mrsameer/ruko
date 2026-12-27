@@ -12,7 +12,8 @@ Ruko ("stop") listens to a phone call on speaker, spots a scam as it happens, an
 
 1. **Saaras v4** turns the call into text, whatever Indian language or mix the caller uses.
 2. **Sarvam 105B** judges the call as safe, suspicious or a scam. It must quote the caller's own threat or demand before Ruko raises the alarm.
-3. **Bulbul v4 Flash** speaks the warning in the language you chose: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati or English.
+3. **Sarvam Prism** checks the same words separately and gives the probability that the caller has made a threat or demand. It can raise the level when it is at least 90% sure, but never lower it.
+4. **Bulbul v4 Flash** speaks the warning in the language you chose: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia or English.
 
 ## Set up
 
