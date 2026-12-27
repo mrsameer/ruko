@@ -27,7 +27,9 @@ header { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 main { flex: 1; }
 
 h1 { margin: 24px 0 12px; font-size: clamp(44px, 8vw, 88px); line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
-body[data-state="scam"] h1 { font-size: clamp(72px, 15vw, 168px); }
+body[data-state="scam"] h1 { font-size: clamp(40px, 13vw, 168px); }
+/* The Tamil word is long: keep it on one line on a phone. */
+:lang(ta) body[data-state="scam"] h1 { font-size: clamp(32px, 10vw, 168px); }
 #detail { margin: 0; max-width: 34em; font-size: 26px; line-height: 1.4; }
 #say { margin: 20px 0 0; padding-top: 16px; border-top: 2px solid var(--line); max-width: 34em; font-size: 24px; }
 

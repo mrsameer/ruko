@@ -1,16 +1,16 @@
 // Shared by the page and the hosted server, so the server can refuse any other prompt.
 export const LANGUAGES = {
-  'hi-IN': { name: 'हिन्दी', english: 'Hindi', stop: 'रुकिए!', speaker: 'roopa_hi_companion', caution: 'ओटीपी, पिन या पैसे मत दीजिए।' },
-  'te-IN': { name: 'తెలుగు', english: 'Telugu', stop: 'ఆగండి!', speaker: 'kavitha_te_conversation', caution: 'OTP, PIN లేదా డబ్బు ఇవ్వకండి.' },
-  'ta-IN': { name: 'தமிழ்', english: 'Tamil', stop: 'நில்லுங்கள்!', speaker: 'gokul_ta_narration', caution: 'OTP, PIN அல்லது பணம் கொடுக்காதீர்கள்.' },
-  'kn-IN': { name: 'ಕನ್ನಡ', english: 'Kannada', stop: 'ನಿಲ್ಲಿ!', speaker: 'suchitra_kn_narration', caution: 'OTP, PIN ಅಥವಾ ಹಣ ಕೊಡಬೇಡಿ.' },
-  'ml-IN': { name: 'മലയാളം', english: 'Malayalam', stop: 'നിൽക്കൂ!', speaker: 'sreejith_ml_customer', caution: 'OTP, PIN, പണം എന്നിവ കൊടുക്കരുത്.' },
-  'mr-IN': { name: 'मराठी', english: 'Marathi', stop: 'थांबा!', speaker: 'neha_mr_narration', caution: 'OTP, PIN किंवा पैसे देऊ नका.' },
-  'gu-IN': { name: 'ગુજરાતી', english: 'Gujarati', stop: 'થોભો!', speaker: 'pooja_gu_conversational', caution: 'OTP, PIN કે પૈસા આપશો નહીં.' },
-  'bn-IN': { name: 'বাংলা', english: 'Bengali', stop: 'থামুন!', speaker: 'roopa_bn_conversational', caution: 'OTP, PIN বা টাকা দেবেন না।' },
-  'pa-IN': { name: 'ਪੰਜਾਬੀ', english: 'Punjabi', stop: 'ਰੁਕੋ!', speaker: 'harpreet_pa_narration', caution: 'OTP, PIN ਜਾਂ ਪੈਸੇ ਨਾ ਦਿਓ।' },
-  'od-IN': { name: 'ଓଡ଼ିଆ', english: 'Odia', stop: 'ଅଟକନ୍ତୁ!', speaker: 'rashmita_or_companion', caution: 'OTP, PIN କିମ୍ବା ଟଙ୍କା ଦିଅନ୍ତୁ ନାହିଁ।' },
-  'en-IN': { name: 'English', english: 'English', stop: 'Stop!', speaker: 'aparna_en_companion', caution: 'Do not give an OTP, a PIN or money.' },
+  'hi-IN': { name: 'हिन्दी', english: 'Hindi', script: 'Devanagari', stop: 'रुकिए!', speaker: 'roopa_hi_companion', caution: 'ओटीपी, पिन या पैसे मत दीजिए।' },
+  'te-IN': { name: 'తెలుగు', english: 'Telugu', script: 'Telugu', stop: 'ఆగండి!', speaker: 'kavitha_te_conversation', caution: 'OTP, PIN లేదా డబ్బు ఇవ్వకండి.' },
+  'ta-IN': { name: 'தமிழ்', english: 'Tamil', script: 'Tamil', stop: 'நில்லுங்கள்!', speaker: 'gokul_ta_narration', caution: 'OTP, PIN அல்லது பணம் கொடுக்காதீர்கள்.' },
+  'kn-IN': { name: 'ಕನ್ನಡ', english: 'Kannada', script: 'Kannada', stop: 'ನಿಲ್ಲಿ!', speaker: 'suchitra_kn_narration', caution: 'OTP, PIN ಅಥವಾ ಹಣ ಕೊಡಬೇಡಿ.' },
+  'ml-IN': { name: 'മലയാളം', english: 'Malayalam', script: 'Malayalam', stop: 'നിൽക്കൂ!', speaker: 'sreejith_ml_customer', caution: 'OTP, PIN, പണം എന്നിവ കൊടുക്കരുത്.' },
+  'mr-IN': { name: 'मराठी', english: 'Marathi', script: 'Devanagari', stop: 'थांबा!', speaker: 'neha_mr_narration', caution: 'OTP, PIN किंवा पैसे देऊ नका.' },
+  'gu-IN': { name: 'ગુજરાતી', english: 'Gujarati', script: 'Gujarati', stop: 'થોભો!', speaker: 'pooja_gu_conversational', caution: 'OTP, PIN કે પૈસા આપશો નહીં.' },
+  'bn-IN': { name: 'বাংলা', english: 'Bengali', script: 'Bengali', stop: 'থামুন!', speaker: 'roopa_bn_conversational', caution: 'OTP, PIN বা টাকা দেবেন না।' },
+  'pa-IN': { name: 'ਪੰਜਾਬੀ', english: 'Punjabi', script: 'Gurmukhi', stop: 'ਰੁਕੋ!', speaker: 'harpreet_pa_narration', caution: 'OTP, PIN ਜਾਂ ਪੈਸੇ ਨਾ ਦਿਓ।' },
+  'od-IN': { name: 'ଓଡ଼ିଆ', english: 'Odia', script: 'Oriya', stop: 'ଅଟକନ୍ତୁ!', speaker: 'rashmita_or_companion', caution: 'OTP, PIN କିମ୍ବା ଟଙ୍କା ଦିଅନ୍ତୁ ନାହିଁ।' },
+  'en-IN': { name: 'English', english: 'English', script: 'Latin', stop: 'Stop!', speaker: 'aparna_en_companion', caution: 'Do not give an OTP, a PIN or money.' },
 };
 
 export const SAMPLE_SPEAKERS = { scam: 'tarun_hi_conversational', normal: 'roopa_hi_narration' };
@@ -42,9 +42,16 @@ Verdicts:
 
 Write the three fields below only in ${language.english}, whatever language the call is in, using only the normal script of ${language.english}, never mixing scripts within a word or sentence, except for names and terms such as CBI or OTP. Use simple spoken words and politely address an elder.
 Mention only what the caller has actually said so far. Use wording that fits a listener of any gender.
-- "reason": one short sentence to the elder about the caller, who is always "the caller" in the third person, never "you". For a scam, name the trick. If suspicious, do not accuse: say what the caller must not be given. If safe, say why it seems fine. Never leave it empty.
-- "warning": what to say aloud to them now, at most 10 words: tell them to hang up, and only one short fact that exposes the lie. Empty string if safe.
-- "reply": one short sentence they can say to the caller before hanging up. Empty string if safe.`;
+- "reason": in ${language.english}, one short sentence to the elder about the caller, who is always "the caller" in the third person, never "you". For a scam, name the trick. If suspicious, do not accuse: say what the caller must not be given. If safe, say why it seems fine. Never leave it empty.
+- "warning": in ${language.english}, what to say aloud to them now, at most 10 words: tell them to hang up, and only one short fact that exposes the lie. Empty string if safe.
+- "reply": in ${language.english}, one short sentence they can say to the caller before hanging up. Empty string only if safe, never for a scam.`;
+}
+
+// True if most letters are in the language's own script. Names and terms such as CBI may stay in Latin letters.
+export function inLanguage(sentence, language) {
+  const letters = sentence.match(/\p{L}/gu) || [];
+  const own = sentence.match(new RegExp(`(?=\\p{L})\\p{Script=${language.script}}`, 'gu')) || [];
+  return own.length * 2 >= letters.length;
 }
 
 export function verdictRequest(lines, language) {

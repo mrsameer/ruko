@@ -10,7 +10,7 @@
 <body data-state="idle">
 <header>
   <strong class="name">Ruko</strong>
-  <label>Warn me in <select id="language"></select></label>
+  <label><span data-text="language">Language</span> <select id="language"></select></label>
 </header>
 
 <main>
@@ -21,10 +21,10 @@
   </section>
 
   <div class="controls">
-    <button id="listen" class="primary">Start listening</button>
-    <button id="scam">Play a sample scam call</button>
-    <button id="normal">Play a normal call</button>
-    <button id="stop" class="primary" hidden>Stop</button>
+    <button id="listen" class="primary" data-text="listen">Start listening</button>
+    <button id="scam" data-text="scam">Play a sample scam call</button>
+    <button id="normal" data-text="normal">Play a normal call</button>
+    <button id="stop" class="primary" data-text="stop" hidden>Stop</button>
   </div>
 
   <section class="call" id="call" hidden>
@@ -34,7 +34,7 @@
   </section>
 </main>
 
-<footer>Audio goes to Sarvam AI to be understood. Ruko does not save it. Ruko can be wrong: if unsure, hang up and call your family or 1930, the cybercrime helpline.</footer>
+<footer data-text="footer">Audio goes to Sarvam AI to be understood. Ruko does not save it. Ruko can be wrong: if unsure, hang up and call your family or 1930, the cybercrime helpline.</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
-import { LANGUAGES, SAMPLE_SPEAKERS, VERDICT_SCHEMA, checkRequest, settle, verdictRequest } from './verdict.js';
+import { LANGUAGES, SAMPLE_SPEAKERS, VERDICT_SCHEMA, checkRequest, inLanguage, settle, verdictRequest } from './verdict.js';
+import { TEXT } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,9 +23,35 @@ const MAX_CHUNK_MS = 5000;
 const PAUSE_MS = 300;
 const SILENCE = 0.003; // loudness (RMS) below which a chunk holds no speech
 let session = null; // one guarded call; replaced or cleared when it ends
+let text; // the page's own words in the chosen language
+let sourceKey = 'hears';
 const clipCache = {};
 
 for (const [code, { name }] of Object.entries(LANGUAGES)) $('language').add(new Option(name, code));
+
+// Start in the last language chosen here, else the browser's, else Hindi.
+function firstLanguage() {
+  const wanted = [localStorage.getItem('language'), ...navigator.languages.map((tag) => `${tag.split('-')[0].replace(/^or$/, 'od')}-IN`)];
+  return wanted.find((code) => LANGUAGES[code]) || 'hi-IN';
+}
+
+function translatePage() {
+  const code = $('language').value;
+  text = TEXT[code];
+  document.documentElement.lang = code.replace('od-', 'or-');
+  for (const element of document.querySelectorAll('[data-text]')) element.textContent = text[element.dataset.text];
+  $('source').textContent = text[sourceKey];
+  $('check').hidden = true;
+  // An explanation already on screen is in the old language, so use the fixed wording. A warning stays a warning.
+  const { state } = document.body.dataset;
+  const { stop, caution } = LANGUAGES[code];
+  if (state === 'scam') show('scam', stop, caution);
+  else if (state === 'suspicious') show('suspicious', text.careful, caution);
+  else {
+    $('call').hidden = true;
+    show('idle', text.idle, text.idleDetail);
+  }
+}
 
 async function api(path, body, type = 'application/json') {
   const response = await fetch(`/api/${path}`, {
@@ -37,8 +64,8 @@ async function api(path, body, type = 'application/json') {
   return data;
 }
 
-async function speak(text, code, speaker) {
-  const data = await api('tts', { text: text.slice(0, 480), language_code: code, speaker, output_audio_codec: 'wav' });
+async function speak(words, code, speaker) {
+  const data = await api('tts', { text: words.slice(0, 480), language_code: code, speaker, output_audio_codec: 'wav' });
   const bytes = Uint8Array.from(atob(data.audios[0]), (c) => c.charCodeAt(0));
   return new Blob([bytes], { type: 'audio/wav' });
 }
@@ -84,6 +111,8 @@ async function requestVerdict(lines, language) {
   if (!VERDICT_SCHEMA.properties.verdict.enum.includes(result.verdict)) throw new Error('Ruko could not judge this call.');
   // The model sometimes leaks markup into a sentence. Drop it: the fixed wording is used instead.
   for (const field of ['evidence', 'reason', 'warning', 'reply']) if (/[<>]/.test(result[field])) result[field] = '';
+  // It also sometimes answers in the wrong language. The evidence is the caller's own words, so any language is right there.
+  for (const field of ['reason', 'warning', 'reply']) if (!inLanguage(result[field], language)) result[field] = '';
   return result;
 }
 
@@ -102,12 +131,13 @@ function setBusy(busy) {
 }
 
 function begin(source) {
+  sourceKey = source;
   end();
   const code = $('language').value;
-  session = { code, language: LANGUAGES[code], lines: [], pending: 0, work: Promise.resolve(), verdict: 'safe' };
+  session = { code, language: LANGUAGES[code], lines: [], pending: 0, work: Promise.resolve(), verdict: 'safe', judged: false };
   $('transcript').replaceChildren();
   $('check').hidden = true;
-  $('source').textContent = source;
+  $('source').textContent = text[source];
   $('call').hidden = false;
   setBusy(true);
   return session;
@@ -129,11 +159,11 @@ function end() {
   setBusy(false);
 }
 
-function fail(call, error) {
+function fail(call, error, message = text.error) {
   if (session !== call) return;
   console.error(error);
   end();
-  show('idle', 'Ruko has stopped listening.', error.message);
+  show('idle', text.stopped, message);
 }
 
 // Chunks are handled in order. A verdict waits until the queue is empty, so it uses the latest words.
@@ -162,11 +192,12 @@ function hear(blob, call) {
 async function act(result, call) {
   const alarmed = result.verdict === 'scam' && result.chance >= 0.5; // a figure on a normal call would only worry people
   $('check').hidden = !alarmed;
-  if (alarmed) $('check').textContent = `Second check: ${Math.round(result.chance * 100)}% sure of a threat or demand.`;
-  if (!result.reason.trim() && result.verdict === call.verdict) return; // keep the last explanation
+  if (alarmed) $('check').textContent = text.check.replace('{n}', Math.round(result.chance * 100));
+  if (!result.reason.trim() && result.verdict === call.verdict && call.judged) return; // keep the last explanation
+  call.judged = true;
   call.verdict = result.verdict;
-  if (result.verdict === 'safe') return show('safe', 'Nothing wrong so far.', result.reason);
-  if (result.verdict === 'suspicious') return show('suspicious', 'Be careful.', call.language.caution);
+  if (result.verdict === 'safe') return show('safe', text.safe, result.reason || text.safeDetail);
+  if (result.verdict === 'suspicious') return show('suspicious', text.careful, call.language.caution);
 
   const words = result.warning || result.reason || call.language.caution;
   // Stop the microphone first, so Ruko does not hear itself.
@@ -180,12 +211,12 @@ async function act(result, call) {
 }
 
 async function listen() {
-  const call = begin('What Ruko hears');
+  const call = begin('hears');
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } });
     if (session !== call) return stream.getTracks().forEach((track) => track.stop());
     call.stream = stream;
-    show('safe', 'Listening.', 'Keep the call on speaker, close to this device.');
+    show('safe', text.listening, text.micDetail);
     call.context = new AudioContext();
     const analyser = call.context.createAnalyser();
     analyser.fftSize = 2048;
@@ -220,20 +251,20 @@ async function listen() {
     };
     record();
   } catch (error) {
-    fail(call, error.name === 'NotAllowedError' ? new Error('Allow the microphone in the browser, then start again.') : error);
+    fail(call, error, error.name === 'NotAllowedError' ? text.micError : text.error);
   }
 }
 
 async function playSample(kind) {
-  const call = begin('What Ruko hears (sample call)');
+  const call = begin('hearsSample');
   try {
     if (!clipCache[kind]) {
-      show('idle', 'Getting the sample call ready.', 'This takes a few seconds the first time.');
+      show('idle', text.preparing, text.preparingDetail);
       const speaker = SAMPLE_SPEAKERS[kind];
       clipCache[kind] = await Promise.all(SAMPLES[kind].map((line) => speak(line, 'hi-IN', speaker)));
       if (session !== call) return;
     }
-    show('safe', 'Listening.', 'A sample call is playing.');
+    show('safe', text.listening, text.sampleDetail);
     for (const clip of clipCache[kind]) {
       await play(clip, call);
       if (session !== call || call.verdict === 'scam') return;
@@ -246,13 +277,20 @@ async function playSample(kind) {
   }
 }
 
+$('language').value = firstLanguage();
+$('language').onchange = () => {
+  localStorage.setItem('language', $('language').value);
+  translatePage();
+};
+translatePage();
+
 $('listen').onclick = listen;
 $('scam').onclick = () => playSample('scam');
 $('normal').onclick = () => playSample('normal');
 $('stop').onclick = () => {
   const warned = session?.verdict === 'scam';
   end();
-  if (!warned) show('idle', 'Put the call on speaker.', 'Ruko listens with you and speaks up if the caller is trying to cheat you.');
+  if (!warned) show('idle', text.idle, text.idleDetail);
 };
 
 fetch('/api/health').then((r) => r.json()).then(({ key }) => {
