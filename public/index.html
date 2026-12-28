@@ -20,12 +20,31 @@
     <p id="say" hidden></p>
   </section>
 
+  <section id="help" hidden>
+    <div class="controls">
+      <a id="tell" class="button primary" target="_blank" rel="noopener" data-text="tell">Alert family on WhatsApp</a>
+      <a id="callFamily" class="button" data-text="callFamily" hidden>Call family</a>
+      <a class="button" href="tel:1930" data-text="call1930">Call 1930, cybercrime helpline</a>
+    </div>
+    <p data-text="tellHint">Hang up first. WhatsApp opens with a message ready: press send.</p>
+  </section>
+
   <div class="controls">
     <button id="listen" class="primary" data-text="listen">Start listening</button>
     <button id="scam" data-text="scam">Play a sample scam call</button>
     <button id="normal" data-text="normal">Play a normal call</button>
     <button id="stop" class="primary" data-text="stop" hidden>Stop</button>
   </div>
+
+  <form id="family" novalidate>
+    <h2 data-text="family">Family member to alert</h2>
+    <label for="phone" data-text="phone">Their mobile number</label>
+    <div class="row">
+      <input id="phone" type="tel" autocomplete="off" aria-describedby="phoneNote">
+      <button data-text="save">Save</button>
+    </div>
+    <p id="phoneNote" role="status"></p>
+  </form>
 
   <section class="call" id="call" hidden>
     <h2 id="source">What Ruko hears</h2>

@@ -15,6 +15,8 @@ Ruko ("stop") listens to a phone call on speaker, spots a scam as it happens, an
 3. **Sarvam Prism** checks the same words separately and gives the probability that the caller has made a threat or demand. It can raise the level when it is at least 90% sure, but never lower it.
 4. **Bulbul v4 Flash** speaks the warning in the language you chose: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Gujarati, Bengali, Punjabi, Odia or English.
 
+When the alarm sounds, Ruko also offers **Alert family on WhatsApp**, with a message that quotes the caller, **Call family** and **Call 1930**. Save the family number under **Family member to alert**. It stays in your browser until you press send or call. You press send yourself: Ruko never messages anyone on its own.
+
 ## Set up
 
 You need Windows, Chrome or Edge, and a [Sarvam API key](https://indus.sarvam.ai/key-management).

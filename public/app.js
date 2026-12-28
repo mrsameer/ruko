@@ -25,6 +25,7 @@ const SILENCE = 0.003; // loudness (RMS) below which a chunk holds no speech
 let session = null; // one guarded call; replaced or cleared when it ends
 let text; // the page's own words in the chosen language
 let sourceKey = 'hears';
+let alarm = null; // the caller's words behind the current alarm, for the family alert
 const clipCache = {};
 
 for (const [code, { name }] of Object.entries(LANGUAGES)) $('language').add(new Option(name, code));
@@ -42,6 +43,8 @@ function translatePage() {
   for (const element of document.querySelectorAll('[data-text]')) element.textContent = text[element.dataset.text];
   $('source').textContent = text[sourceKey];
   $('check').hidden = true;
+  $('phoneNote').textContent = '';
+  offerHelp();
   // An explanation already on screen is in the old language, so use the fixed wording. A warning stays a warning.
   const { state } = document.body.dataset;
   const { stop, caution } = LANGUAGES[code];
@@ -124,7 +127,27 @@ function show(state, headline, detail, reply = '') {
   $('say').hidden = !reply;
 }
 
+// Shown only with an alarm. A web page cannot send a WhatsApp message by itself: the listener presses send.
+function offerHelp() {
+  $('help').hidden = !alarm;
+  if (!alarm) return;
+  const phone = localStorage.getItem('family') || ''; // without a number, WhatsApp asks whom to send to
+  const message = `${alarm.sample ? `${text.test}\n\n` : ''}${text.alert.replace('{words}', () => alarm.words)}`;
+  $('tell').href = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  $('callFamily').hidden = !phone;
+  $('callFamily').href = `tel:+${phone}`;
+}
+
+// Returns the number with its country code, or '' if it is not a mobile number. India is assumed without a +.
+function cleanPhone(typed) {
+  const digits = typed.replace(/\D/g, '');
+  if (typed.trim().startsWith('+') && !digits.startsWith('91')) return /^[1-9]\d{7,14}$/.test(digits) ? digits : '';
+  const mobile = digits.match(/^(?:91|0)?([6-9]\d{9})$/);
+  return mobile ? `91${mobile[1]}` : '';
+}
+
 function setBusy(busy) {
+  $('family').hidden = busy;
   for (const id of ['listen', 'scam', 'normal']) $(id).hidden = busy;
   $('stop').hidden = !busy;
   $('language').disabled = busy;
@@ -133,6 +156,8 @@ function setBusy(busy) {
 function begin(source) {
   sourceKey = source;
   end();
+  alarm = null;
+  offerHelp();
   const code = $('language').value;
   session = { code, language: LANGUAGES[code], lines: [], pending: 0, work: Promise.resolve(), verdict: 'safe', judged: false };
   $('transcript').replaceChildren();
@@ -204,6 +229,8 @@ async function act(result, call) {
   releaseMicrophone(call);
   call.endAudio?.();
   show('scam', call.language.stop, words, result.reply);
+  alarm = { words: result.evidence.trim().slice(0, 300), sample: sourceKey === 'hearsSample' };
+  offerHelp();
   const voice = await speak(`${call.language.stop} ${words}`, call.code, call.language.speaker);
   if (session !== call) return;
   await play(voice, call);
@@ -281,6 +308,18 @@ $('language').value = firstLanguage();
 $('language').onchange = () => {
   localStorage.setItem('language', $('language').value);
   translatePage();
+};
+$('phone').value = localStorage.getItem('family')?.replace(/^/, '+') || '';
+$('family').onsubmit = (event) => {
+  event.preventDefault();
+  const typed = $('phone').value.trim();
+  const phone = cleanPhone(typed);
+  if (typed && !phone) return $('phoneNote').textContent = text.badPhone;
+  if (phone) localStorage.setItem('family', phone);
+  else localStorage.removeItem('family'); // saving an empty box forgets the number
+  $('phone').value = phone && `+${phone}`;
+  $('phoneNote').textContent = phone ? text.saved : '';
+  offerHelp();
 };
 translatePage();
 

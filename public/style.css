@@ -34,7 +34,7 @@ body[data-state="scam"] h1 { font-size: clamp(40px, 13vw, 168px); }
 #say { margin: 20px 0 0; padding-top: 16px; border-top: 2px solid var(--line); max-width: 34em; font-size: 24px; }
 
 .controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0; }
-button, select {
+button, .button, select, input {
   min-height: 56px;
   padding: 10px 22px;
   border: 2px solid var(--action);
@@ -44,11 +44,19 @@ button, select {
   font: inherit;
   cursor: pointer;
 }
+input { width: 11em; max-width: 100%; background: #fff; color: #14261f; cursor: text; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
 select { min-height: 48px; padding: 6px 12px; }
 option { color: #14261f; background: #fff; }
-.primary { background: var(--action); color: var(--on-action); font-weight: 700; }
-button:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--action); }
-button:focus-visible, select:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.primary, .button.primary { background: var(--action); color: var(--on-action); font-weight: 700; }
+button:hover:not(:disabled), .button:hover { box-shadow: 0 0 0 2px var(--action); }
+button:focus-visible, .button:focus-visible, select:focus-visible, input:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+#help .controls { margin-bottom: 12px; }
+#help p { margin: 0; }
+#family { margin: 0 0 24px; border-top: 2px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+#phoneNote { margin: 8px 0 0; min-height: 1.5em; }
 
 .call { border-top: 2px solid var(--line); }
 h2 { margin: 16px 0 8px; font-size: 20px; color: var(--soft); }
