@@ -13,8 +13,6 @@ export const LANGUAGES = {
   'en-IN': { name: 'English', english: 'English', script: 'Latin', stop: 'Stop!', speaker: 'aparna_en_companion', caution: 'Do not give an OTP, a PIN or money.' },
 };
 
-export const SAMPLE_SPEAKERS = { scam: 'tarun_hi_conversational', normal: 'roopa_hi_narration' };
-
 export const VERDICT_SCHEMA = {
   type: 'object',
   properties: {

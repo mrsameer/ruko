@@ -1,10 +1,10 @@
 # Ruko local server: serves public/ and proxies four Sarvam calls so the key stays off the page.
 # Keep this file ASCII only (Windows PowerShell 5.1).
+param([int]$port = 5178)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Net.Http
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$port = 5178
 $root = Join-Path $PSScriptRoot 'public'
 $utf8 = New-Object Text.UTF8Encoding($false)
 $http = New-Object Net.Http.HttpClient
@@ -74,6 +74,11 @@ while ($listener.IsListening) {
       if (-not (Get-Setting 'SARVAM_API_KEY')) { Send-Json $response 503 @{ error = @{ message = 'Add SARVAM_API_KEY to the .env file' } }; continue }
 
       $body = Read-Body $request
+      if ($path -match '^/api/results/([a-z]{2}-IN)$') { # local only: keeps the test results
+        [IO.File]::WriteAllBytes((Join-Path $PSScriptRoot "tests\results\$($Matches[1]).json"), $body)
+        Send-Json $response 200 @{ saved = $true }
+        continue
+      }
       if ($path -eq '/api/stt') {
         $type = ($request.ContentType -split ';')[0]
         $form = New-Object Net.Http.MultipartFormDataContent
@@ -101,8 +106,10 @@ while ($listener.IsListening) {
     }
 
     if ($path -eq '/') { $path = '/index.html' }
-    $file = [IO.Path]::GetFullPath((Join-Path $root $path.TrimStart('/')))
-    if ($file.StartsWith($root + '\') -and (Test-Path $file -PathType Leaf)) {
+    $folder = $root
+    if ($path -like '/tests/*') { $folder = Join-Path $PSScriptRoot 'tests'; $path = $path.Substring(6) } # local only: not hosted
+    $file = [IO.Path]::GetFullPath((Join-Path $folder $path.TrimStart('/')))
+    if ($file.StartsWith($folder + '\') -and (Test-Path $file -PathType Leaf)) {
       $type = $types[[IO.Path]::GetExtension($file)]
       if (-not $type) { $type = 'application/octet-stream' }
       Send-Bytes $response 200 $type ([IO.File]::ReadAllBytes($file))

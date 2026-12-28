@@ -1,21 +1,11 @@
-import { LANGUAGES, SAMPLE_SPEAKERS, VERDICT_SCHEMA, checkRequest, inLanguage, settle, verdictRequest } from './verdict.js';
+import { LANGUAGES } from './verdict.js';
+import { api, explain, judge } from './judge.js';
 import { TEXT } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Fictional calls. Only the words are scripted: hearing and judging them is live.
-const SAMPLES = {
-  scam: [
-    'नमस्ते, मैं सीबीआई ऑफिस से इंस्पेक्टर शर्मा बोल रहा हूँ।',
-    'आपके आधार कार्ड पर भेजे गए पार्सल में ड्रग्स मिले हैं। आप डिजिटल अरेस्ट में हैं।',
-    'फ़ोन मत काटिए, किसी को मत बताइए, और अभी दो लाख रुपये इस खाते में भेजिए।',
-  ],
-  normal: [
-    'नमस्ते, मैं सिटी क्लिनिक से बोल रही हूँ।',
-    'कल सुबह दस बजे डॉक्टर के साथ आपका अपॉइंटमेंट है।',
-    'अगर समय बदलना हो, तो क्लिनिक आकर या हमारे नंबर पर बता दीजिए। धन्यवाद।',
-  ],
-};
+// Fictional calls, voiced by Bulbul and kept as sound files so they start at once. Hearing and judging them is live.
+const SAMPLE_CLIPS = 3;
 
 // The microphone is cut at a pause in speech when possible, so words are not split.
 const MIN_CHUNK_MS = 2000;
@@ -25,6 +15,7 @@ const SILENCE = 0.003; // loudness (RMS) below which a chunk holds no speech
 let session = null; // one guarded call; replaced or cleared when it ends
 let text; // the page's own words in the chosen language
 let sourceKey = 'hears';
+let judged = null; // the last explained call: its words and verdict, to explain it again in another language
 let alarm = null; // the caller's words behind the current alarm, for the family alert
 const clipCache = {};
 
@@ -45,26 +36,31 @@ function translatePage() {
   $('check').hidden = true;
   $('phoneNote').textContent = '';
   offerHelp();
-  // An explanation already on screen is in the old language, so use the fixed wording. A warning stays a warning.
+  // An explanation already on screen is in the old language: show the fixed wording at once, then the reason again.
   const { state } = document.body.dataset;
   const { stop, caution } = LANGUAGES[code];
   if (state === 'scam') show('scam', stop, caution);
   else if (state === 'suspicious') show('suspicious', text.careful, caution);
+  else if (state === 'safe') show('safe', text.safe, text.safeDetail);
   else {
     $('call').hidden = true;
     show('idle', text.idle, text.idleDetail);
   }
+  explainAgain(code);
 }
 
-async function api(path, body, type = 'application/json') {
-  const response = await fetch(`/api/${path}`, {
-    method: 'POST',
-    headers: { 'Content-Type': type },
-    body: type === 'application/json' ? JSON.stringify(body) : body,
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error?.message || `Sarvam returned error ${response.status}`);
-  return data;
+// Only the wording changes with the language. The verdict stays, so a language switch can never clear a warning.
+async function explainAgain(code) {
+  const call = judged;
+  if (!call || call.verdict === 'suspicious') return; // a caution always uses the fixed wording
+  try {
+    const result = await explain(call.lines, LANGUAGES[code]);
+    if (judged !== call || session || $('language').value !== code || result.verdict !== call.verdict) return;
+    if (call.verdict === 'safe') show('safe', text.safe, result.reason || text.safeDetail);
+    else show('scam', LANGUAGES[code].stop, result.warning || result.reason || LANGUAGES[code].caution, result.reply);
+  } catch (error) {
+    console.warn('Keeping the fixed wording:', error.message);
+  }
 }
 
 async function speak(words, code, speaker) {
@@ -83,40 +79,6 @@ function play(blob, call) {
     audio.onerror = () => reject(new Error('This browser could not play the audio.'));
     audio.play().catch(reject);
   });
-}
-
-// The model occasionally returns an empty or cut-off answer, so try once more before giving up.
-async function judge(lines, language) {
-  const [result, chance] = await Promise.all([
-    requestVerdict(lines, language).catch((error) => {
-      console.warn('Retrying verdict:', error.message);
-      return requestVerdict(lines, language);
-    }),
-    scamChance(lines),
-  ]);
-  return { ...settle(result, chance), chance };
-}
-
-// The second check only adds caution, so the call goes on without it if it fails.
-async function scamChance(lines) {
-  try {
-    return (await api('check', checkRequest(lines))).answers.kind.probabilities.pressure;
-  } catch (error) {
-    console.warn('Second check failed:', error.message);
-    return null;
-  }
-}
-
-async function requestVerdict(lines, language) {
-  const data = await api('chat', verdictRequest(lines, language));
-  const content = data.choices[0].message.content || '';
-  const result = JSON.parse(content.slice(content.indexOf('{'), content.lastIndexOf('}') + 1));
-  if (!VERDICT_SCHEMA.properties.verdict.enum.includes(result.verdict)) throw new Error('Ruko could not judge this call.');
-  // The model sometimes leaks markup into a sentence. Drop it: the fixed wording is used instead.
-  for (const field of ['evidence', 'reason', 'warning', 'reply']) if (/[<>]/.test(result[field])) result[field] = '';
-  // It also sometimes answers in the wrong language. The evidence is the caller's own words, so any language is right there.
-  for (const field of ['reason', 'warning', 'reply']) if (!inLanguage(result[field], language)) result[field] = '';
-  return result;
 }
 
 function show(state, headline, detail, reply = '') {
@@ -157,6 +119,7 @@ function begin(source) {
   sourceKey = source;
   end();
   alarm = null;
+  judged = null;
   offerHelp();
   const code = $('language').value;
   session = { code, language: LANGUAGES[code], lines: [], pending: 0, work: Promise.resolve(), verdict: 'safe', judged: false };
@@ -188,6 +151,7 @@ function fail(call, error, message = text.error) {
   if (session !== call) return;
   console.error(error);
   end();
+  judged = null;
   show('idle', text.stopped, message);
 }
 
@@ -221,6 +185,7 @@ async function act(result, call) {
   if (!result.reason.trim() && result.verdict === call.verdict && call.judged) return; // keep the last explanation
   call.judged = true;
   call.verdict = result.verdict;
+  judged = { lines: [...call.lines], verdict: result.verdict };
   if (result.verdict === 'safe') return show('safe', text.safe, result.reason || text.safeDetail);
   if (result.verdict === 'suspicious') return show('suspicious', text.careful, call.language.caution);
 
@@ -282,15 +247,19 @@ async function listen() {
   }
 }
 
+function loadClips(kind) {
+  return Promise.all(Array.from({ length: SAMPLE_CLIPS }, async (_, i) => {
+    const response = await fetch(`samples/${kind}-${i + 1}.wav`);
+    if (!response.ok) throw new Error(`Sample call missing: ${response.status}`);
+    return new Blob([await response.arrayBuffer()], { type: 'audio/wav' });
+  }));
+}
+
 async function playSample(kind) {
   const call = begin('hearsSample');
   try {
-    if (!clipCache[kind]) {
-      show('idle', text.preparing, text.preparingDetail);
-      const speaker = SAMPLE_SPEAKERS[kind];
-      clipCache[kind] = await Promise.all(SAMPLES[kind].map((line) => speak(line, 'hi-IN', speaker)));
-      if (session !== call) return;
-    }
+    clipCache[kind] ||= await loadClips(kind);
+    if (session !== call) return;
     show('safe', text.listening, text.sampleDetail);
     for (const clip of clipCache[kind]) {
       await play(clip, call);
@@ -329,7 +298,9 @@ $('normal').onclick = () => playSample('normal');
 $('stop').onclick = () => {
   const warned = session?.verdict === 'scam';
   end();
-  if (!warned) show('idle', text.idle, text.idleDetail);
+  if (warned) return;
+  judged = null;
+  show('idle', text.idle, text.idleDetail);
 };
 
 fetch('/api/health').then((r) => r.json()).then(({ key }) => {

@@ -43,8 +43,25 @@ The routes in `api/` run on Vercel's free plan.
 
 The hosted routes accept only Ruko's own requests, with size and rate limits. The key never reaches the browser.
 
+## Test results
+
+44 fictional calls, four in each of 11 languages, were run through the live path on 28 December 2026: Bulbul voiced each sentence at telephone quality (8 kHz), Saaras transcribed it, and Ruko judged the call after every sentence.
+
+| | Result |
+|---|---|
+| Scam calls that raised the alarm | 22 of 22 |
+| Alarm raised before the caller's last sentence | 10 of 22 |
+| Normal calls with no alarm | 22 of 22 |
+| Normal calls that showed "Be careful" at some point | 2 of 22 |
+
+The scams include digital arrest, fake KYC, OTP, card details, UPI refund, screen sharing, a relative in trouble and investment fraud. The normal calls include hard ones: a bank reminder, a police visit for a passport, a delivery code and a child mentioning a hostel fee. The police visit and one bank call showed "Be careful".
+
+This is a small set of scripted calls with clear, computer-made voices. Each has one result: 16 of them first stopped at a rate limit, before a full result, and were run again. The wording has not been checked by native speakers. Expect lower results on real calls, with noise, accents and people talking over each other.
+
+The calls are in [tests/calls.js](tests/calls.js) and every transcript and verdict is in [tests/results](tests/results). To run a language again, delete its file in `tests/results`, start the server and open http://localhost:5178/tests/index.html?run=hi-IN. This uses your Sarvam credits.
+
 ## Limits
 
 - Ruko can be wrong. If unsure, hang up and call your family or 1930, the cybercrime helpline.
 - Call audio is sent to Sarvam AI for processing. Ruko does not save it.
-- This is an early version. Microphone listening has been tested with four sample calls played through laptop speakers, not yet with real phone calls or in noisy rooms.
+- This is an early version. Listening through the microphone has been tested with only four sample calls played through laptop speakers, not yet with real phone calls or in noisy rooms.
